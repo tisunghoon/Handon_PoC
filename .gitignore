@@ -5,3 +5,4 @@ dist/
 DerivedData/
 .env*
 .DS_Store
+test-results/

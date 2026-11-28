@@ -1,0 +1,41 @@
+import {test,expect} from '@playwright/test'
+
+test('두 브라우저의 연결, 읽기, 응답 유실과 원래 잡기 재시도',async({browser})=>{
+  const a=await browser.newPage(), b=await browser.newPage()
+  for(const [page,key] of [[a,'a'],[b,'b']]){
+    await page.goto('http://localhost:5173')
+    await page.getByLabel('시험 서버').fill('http://localhost:18086')
+    await page.getByLabel('시험 계정 키').fill('local-browser-'+key)
+    await page.getByRole('button',{name:'연결하기'}).click()
+    await expect(page.getByText('연결 대기',{exact:false})).toBeVisible()
+  }
+  await a.getByRole('button',{name:'초대 만들기'}).click()
+  const invitation=a.getByLabel('초대 링크 또는 코드')
+  await expect(invitation).toHaveValue(/^handon:\/\/invite\//)
+  await b.getByLabel('초대 링크 또는 코드').fill(await invitation.inputValue())
+  await b.getByRole('button',{name:'초대자 확인'}).click()
+  await b.getByRole('button',{name:'A의 초대 수락'}).click()
+  await a.getByRole('button',{name:'새로고침'}).click()
+  await a.getByRole('button',{name:'손 내밀기',exact:true}).click()
+  await expect(a.getByRole('button',{name:'손을 내밀었어요'})).toBeDisabled()
+  await b.getByRole('button',{name:'새로고침'}).click()
+  const inputs=[]
+  await b.route('**/api/hand/grasp',async route=>{
+    inputs.push(route.request().headers()['idempotency-key'])
+    const response=await route.fetch()
+    if(inputs.length===1) await route.abort()
+    else await route.fulfill({response})
+  })
+  const grasp=b.getByRole('button',{name:'잡아주기'})
+  await grasp.click()
+  await expect(b.getByRole('alert')).toBeVisible()
+  await expect(grasp).toBeEnabled()
+  await grasp.click()
+  await expect(b.getByRole('button',{name:'손을 맞잡았어요'})).toBeDisabled()
+  expect(inputs).toHaveLength(2)
+  expect(inputs[0]).toBe(inputs[1])
+  await a.getByRole('button',{name:'새로고침'}).click()
+  await expect(a.getByRole('button',{name:'손을 맞잡았어요'})).toBeDisabled()
+  await a.close()
+  await b.close()
+})
