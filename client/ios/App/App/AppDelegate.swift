@@ -53,3 +53,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         return ApplicationDelegateProxy.shared.application(app,open:url,options:options)
     }
 }
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = HandController()
+        self.window = window
+        (UIApplication.shared.delegate as? AppDelegate)?.window = window
+        window.makeKeyAndVisible()
+        forward(options.urlContexts)
+    }
+    func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
+        forward(contexts)
+    }
+    private func forward(_ contexts: Set<UIOpenURLContext>) {
+        guard let delegate = UIApplication.shared.delegate as? AppDelegate else { return }
+        for context in contexts { _ = delegate.application(UIApplication.shared,open: context.url) }
+    }
+}

@@ -68,8 +68,21 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.handon.poc.watchkitapp.widget
+  DeviceTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DeviceTests]
+    dependencies:
+      - target: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.handon.poc.devicetests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: App
 schemes:
   App:
     build:
       targets:
         App: all
+    test:
+      targets: [DeviceTests]
