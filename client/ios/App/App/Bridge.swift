@@ -1,12 +1,32 @@
 import Capacitor
 import WidgetKit
 import UserNotifications
+import WatchConnectivity
 
 @objc(HandSessionPlugin)
 class HandSessionPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "HandSessionPlugin"
     let jsName = "HandSession"
-    let pluginMethods = ["save","load","clear","authorize","pendingInvite"].compactMap { CAPPluginMethod(name: $0,returnType: CAPPluginReturnPromise) }
+    let pluginMethods = ["save","load","clear","authorize","pendingInvite","equipment"].compactMap { CAPPluginMethod(name: $0,returnType: CAPPluginReturnPromise) }
+    @objc func equipment(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            let link = WCSession.isSupported() ? WCSession.default : nil
+            let activated = link?.activationState == .activated
+            var result: [String:Any] = ["activated":activated,"notificationStatus":settings.authorizationStatus.rawValue]
+            if activated, let link {
+                result["paired"] = link.isPaired
+                result["watchInstalled"] = link.isWatchAppInstalled
+            }
+            do {
+                let widgets: [WidgetInfo] = try await withCheckedThrowingContinuation { continuation in
+                    WidgetCenter.shared.getCurrentConfigurations { continuation.resume(with: $0) }
+                }
+                result["widgetCount"] = widgets.filter { $0.kind == "HandWidget" }.count
+            } catch { result["widgetCount"] = -1 }
+            call.resolve(result)
+        }
+    }
     @objc func pendingInvite(_ call: CAPPluginCall) {
         let defaults = UserDefaults.standard
         call.resolve(["invite":defaults.string(forKey:"handInvite") ?? "", "notice":defaults.string(forKey:"handNotice") ?? ""])
