@@ -1,0 +1,7 @@
+.gradle/
+build/
+node_modules/
+dist/
+DerivedData/
+.env*
+.DS_Store
