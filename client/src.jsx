@@ -17,6 +17,13 @@ function App() {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { if (native) bridge.load().then(s => {if(s.token) setSession(s)}).catch(e=>setNotice(e.message)) }, [])
+  useEffect(()=>{
+    if (!native) return
+    const receive=()=>bridge.pendingInvite().then(({invite,notice})=>{if(invite) setInvite(invite);if(notice) setNotice(notice)}).catch(e=>setNotice(e.message))
+    receive()
+    window.addEventListener('focus',receive)
+    return ()=>window.removeEventListener('focus',receive)
+  },[])
   async function api(path, method='GET', body, key) {
     const headers = {Authorization:'Bearer '+session.token}
     if (body) headers['Content-Type']='application/json'
@@ -71,14 +78,14 @@ function App() {
     <label>시험 계정 키<input name="token" type="password" required/></label><button disabled={busy}>연결하기</button>
   </form>:<fieldset disabled={busy}>
     {me && <p>시험 계정 {me.actor}{me.peer?' · 연결 상대 '+me.peer:' · 연결 대기'}</p>}
-    {me && !me.peer && <><button onClick={()=>act(async()=>{setInvite((await api('/api/invites','POST')).invite);setInviter('')})}>초대 만들기</button>
+    {me && !me.peer && <><button onClick={()=>act(async()=>{setInvite('handon://invite/'+(await api('/api/invites','POST')).invite);setInviter('')})}>초대 만들기</button>
       <label>초대 링크 또는 코드<input value={invite} onChange={e=>{setInvite(e.target.value);setInviter('')}}/></label>
-      <button onClick={()=>act(async()=>{const code=invite.includes('?invite=')?new URL(invite).searchParams.get('invite'):invite;setInvite(code);setInviter((await api('/api/invites/'+encodeURIComponent(code))).inviter)})}>초대자 확인</button>
+      <button onClick={()=>act(async()=>{const code=invite.startsWith('handon://invite/')?new URL(invite).pathname.slice(1):invite.includes('?invite=')?new URL(invite).searchParams.get('invite'):invite;setInvite(code);setInviter((await api('/api/invites/'+encodeURIComponent(code))).inviter)})}>초대자 확인</button>
       {inviter && inviter!==me.actor && <button onClick={()=>act(async()=>{await api('/api/invites/'+invite+'/accept','POST');await refresh()})}>{inviter}의 초대 수락</button>}</>}
     {hand && <section><span aria-hidden="true">{hand.state==='HELD'?'🤝':'🫴'}</span><button disabled={!['IDLE','RECEIVED'].includes(hand.state)} onClick={()=>act(submit)}>{labels[hand.state]}</button></section>}
-    {me && <label><input type="checkbox" checked={me.notifications} onChange={e=>{const enabled=e.target.checked;act(async()=>{await api('/api/preferences?enabled='+enabled,'PUT');await refresh()})}}/> 손 알림 받기</label>}
+    {me && <label><input type="checkbox" checked={me.notifications} onChange={e=>{const enabled=e.target.checked;act(async()=>{if(native && enabled && !(await bridge.authorize()).allowed) setNotice('기기에서 알림 권한을 허용해야 표시됩니다.');await api('/api/preferences?enabled='+enabled,'PUT');await refresh()})}}/> 손 알림 받기</label>}
     <button onClick={()=>act(refresh)}>새로고침</button>
-    <button onClick={()=>act(async()=>{if(native) await bridge.clear();sessionStorage.removeItem('session');setSession(null);setMe(null);setHand(null)})}>계정 나가기</button>
+    <button onClick={()=>act(async()=>{if(native){await api('/api/device','DELETE');await bridge.clear();}sessionStorage.removeItem('session');setSession(null);setMe(null);setHand(null)})}>계정 나가기</button>
   </fieldset>}{notice && <p role="alert">{notice}</p>}</article>
 }
 createRoot(document.getElementById('root')).render(<App/>)
