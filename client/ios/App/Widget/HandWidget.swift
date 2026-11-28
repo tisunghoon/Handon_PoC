@@ -54,12 +54,12 @@ struct Face: View {
                     Button(intent: HandIntent(hand,input:entry.input)) {
                         Label(hand.state == "IDLE" ? "손 내밀기" : "잡아주기",systemImage: "hand.raised")
                     }.buttonStyle(.plain)
-                case "HELD": Label("맞잡은 손",systemImage: "hands.clap.fill")
+                case "HELD": Label { Text("맞잡은 손") } icon: { Text("🤝").accessibilityHidden(true) }
                 default: Label("내민 손",systemImage: "hand.raised.fill")
                 }
             } else { Label("연결 확인",systemImage: "link") }
         }
-        .labelStyle(.automatic)
+        
         .privacySensitive()
         .containerBackground(.fill.tertiary, for: .widget)
     }

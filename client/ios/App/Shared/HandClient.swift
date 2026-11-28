@@ -56,8 +56,31 @@ struct HandSession: Codable {
         try JSONDecoder().decode(HandView.self, from: await request("api/hand"))
     }
     func submit(action: String, revision: Int, hand: String?, key: UUID) async throws {
+        let pending = Pending(action:action,baseRevision:revision,handId:hand,input:key)
+        // A widget can receive a new timeline after the server commits but before the phone gets its reply.
+        // Keep the first tap's key while this confirmed state and intended target are still the same.
+        let store = UserDefaults.standard
+        let storageKey = "handon.pending." + origin.absoluteString
+        let prior = store.data(forKey:storageKey).flatMap { try? JSONDecoder().decode(Pending.self,from:$0) }
+        let attempt = prior.flatMap { $0.sameOperation(as:pending) ? $0 : nil } ?? pending
+        store.set(try JSONEncoder().encode(attempt),forKey:storageKey)
         struct Input: Encodable { let baseRevision: Int; let handId: String? }
         let body = try JSONEncoder().encode(Input(baseRevision: revision, handId: hand))
-        _ = try await request("api/hand/" + action, method: "POST", data: body, key: key)
+        do {
+            _ = try await request("api/hand/" + action, method: "POST", data: body, key: attempt.input)
+            store.removeObject(forKey:storageKey)
+        } catch HandError.rejected(let status) where (400..<500).contains(status) {
+            store.removeObject(forKey:storageKey)
+            throw HandError.rejected(status)
+        }
+    }
+    private struct Pending: Codable {
+        let action: String
+        let baseRevision: Int
+        let handId: String?
+        let input: UUID
+        func sameOperation(as other: Pending) -> Bool {
+            action == other.action && baseRevision == other.baseRevision && handId == other.handId
+        }
     }
 }
