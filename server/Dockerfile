@@ -1,6 +1,6 @@
 FROM gradle:8.14.3-jdk21 AS builder
 WORKDIR /src
-COPY server/ .
+COPY . .
 RUN gradle bootJar --no-daemon
 FROM eclipse-temurin:21-jre
 WORKDIR /app
