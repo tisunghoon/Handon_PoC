@@ -77,6 +77,22 @@ class TrialTest {
         assertEquals(first.view().handId(),t.view("B").handId());
         assertEquals(merges?2:1,t.events().size());
     }
+    @ParameterizedTest @CsvSource({"1","3"})
+    void explicitChoiceWithSameDelayedInputs(int separation){
+        Trial explicit = new Trial(time,false);
+        explicit.accept("B",explicit.invite("A"));
+        explicit.preference("A",true);
+        explicit.preference("B",true);
+        time.advance(Duration.ofHours(4));
+        explicit.submit("A",UUID.randomUUID(),offer);
+        time.advance(Duration.ofSeconds(separation));
+        assertEquals(409,explicit.submit("B",UUID.randomUUID(),offer).status());
+        assertEquals("RECEIVED",explicit.view("B").state());
+        assertEquals(1,explicit.events().size());
+        var confirmation = explicit.submit("B",UUID.randomUUID(),grasp(explicit.view("B")));
+        assertEquals("HELD",confirmation.view().state());
+        assertEquals(2,explicit.events().size());
+    }
     @Test void oneLateFirstArrival(){
         send("A",offer);
         time.advance(Duration.ofHours(4));

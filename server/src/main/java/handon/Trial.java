@@ -16,6 +16,7 @@ public class Trial {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Trial.class);
     private final Clock clock;
+    private final boolean mergeSimultaneous;
     private final Map<Key, Entry> receipts = new HashMap<>();
     private final Set<UUID> ended = new HashSet<>();
     private final Set<String> notifications = new HashSet<>();
@@ -28,7 +29,12 @@ public class Trial {
     private Instant opened, deadline;
     private boolean held;
 
-    public Trial(Clock clock) { this.clock = clock; }
+    Trial(Clock clock) { this(clock,true); }
+    @org.springframework.beans.factory.annotation.Autowired
+    Trial(Clock clock,@org.springframework.beans.factory.annotation.Value("${HANDON_MERGE_SIMULTANEOUS:true}") boolean mergeSimultaneous) {
+        this.clock = clock;
+        this.mergeSimultaneous = mergeSimultaneous;
+    }
     public synchronized UUID invite(String actor) {
         if (partner != null || (inviter != null && !inviter.equals(actor) && validInvite()))
             throw new Fault(409,"CONNECTION_CONFLICT");
@@ -112,7 +118,7 @@ public class Trial {
     private void offer(String actor, Command cmd, Instant now) {
         if (cmd.handId != null) throw new Fault(400,"INVALID_INPUT");
         if (hand != null && !held && actor.equals(sender)) return;
-        if (hand != null && !held && cmd.baseRevision == revision - 1
+        if (mergeSimultaneous && hand != null && !held && cmd.baseRevision == revision - 1
                 && !now.isAfter(opened.plusSeconds(2))) {
             hold(actor,now);
             return;
