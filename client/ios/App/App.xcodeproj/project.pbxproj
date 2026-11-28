@@ -15,6 +15,7 @@
 		2DC40CEC83FC2A9A44776E83 /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514898E80CFD4ABC5E99EE5E /* WatchApp.swift */; };
 		3FB3C8C0634A765EE81D042E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 76989E05CECAD7B8B3C424A7 /* Assets.xcassets */; };
 		4FB34C264C0E482A4F3BA9EA /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 23F8D68E28D07D16EB72E4AA /* LaunchScreen.storyboard */; };
+		51E1690EF99A92042E5420B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 28FB34336ABC8B91FA7091FD /* Assets.xcassets */; };
 		5CDB0A9BD68D69C114A5B006 /* DeviceSmoke.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7640891861408B368DB36BE /* DeviceSmoke.swift */; };
 		5E04533C01261A377D816DB8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 8776CD2CC1249496A6F18C86 /* config.xml */; };
 		7CE612A14762E7F92ABDB4D4 /* PhoneWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 52DDC3FE756ECDAF0140D656 /* PhoneWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -101,6 +102,7 @@
 /* Begin PBXFileReference section */
 		00974E067C806B76249CC31E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		1613B4CACB108E77F6BBEFAA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		28FB34336ABC8B91FA7091FD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		49D88A349FD70A9153DD2C03 /* App.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4CD648EB22208AF4347378BB /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; name = public; path = App/public; sourceTree = SOURCE_ROOT; };
 		514898E80CFD4ABC5E99EE5E /* WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 		035EDCF1803229AC78068734 /* Watch */ = {
 			isa = PBXGroup;
 			children = (
+				28FB34336ABC8B91FA7091FD /* Assets.xcassets */,
 				514898E80CFD4ABC5E99EE5E /* WatchApp.swift */,
 			);
 			path = Watch;
@@ -299,6 +302,7 @@
 			buildConfigurationList = 8EACAF9B02B272E340FA40BF /* Build configuration list for PBXNativeTarget "HandWatch" */;
 			buildPhases = (
 				71DA37FBBDA0F2E6E48FDA20 /* Sources */,
+				C097A732E8779E79DB6DC443 /* Resources */,
 				F46B1F66BEBBE4C78E9BA272 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -377,6 +381,14 @@
 				81138B00431411BE1EF97D97 /* capacitor.config.json in Resources */,
 				5E04533C01261A377D816DB8 /* config.xml in Resources */,
 				8C7F73655D4E1084BA13F7A6 /* public in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C097A732E8779E79DB6DC443 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51E1690EF99A92042E5420B7 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
