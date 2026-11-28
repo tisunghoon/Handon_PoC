@@ -64,6 +64,26 @@ class TrialTest {
         assertEquals(b?1:0,t.events().stream().filter(e->e.recipient().equals("B") && e.kind().equals("offer")).count());
         assertEquals(a?1:0,t.events().stream().filter(e->e.recipient().equals("A") && e.kind().equals("grasp")).count());
     }
+    @ParameterizedTest @CsvSource({"1,true","3,false"})
+    void lateFirstArrival(int apartSeconds,boolean merges){
+        // Both tapped at 09:00 with revision zero; neither request reached the server.
+        time.advance(Duration.ofHours(4));
+        assertEquals(0,t.events().size());
+        var first=send("A",offer);
+        time.advance(Duration.ofSeconds(apartSeconds));
+        var second=send("B",offer);
+        assertEquals(merges?200:409,second.status());
+        assertEquals(merges?"HELD":"RECEIVED",t.view("B").state());
+        assertEquals(first.view().handId(),t.view("B").handId());
+        assertEquals(merges?2:1,t.events().size());
+    }
+    @Test void oneLateFirstArrival(){
+        send("A",offer);
+        time.advance(Duration.ofHours(4));
+        assertEquals(409,send("B",offer).status());
+        assertEquals("RECEIVED",t.view("B").state());
+        assertEquals(1,t.events().size());
+    }
     @Test void exactEndAndOldRetry(){
         UUID key=UUID.randomUUID();
         var original=t.submit("A",key,offer);
