@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.*;
 class Api {
     private final Trial trial;
     private final Map<String,String> credentials;
-    Api(Trial trial, @Value("${HANDON_TOKEN_A:}") String a, @Value("${HANDON_TOKEN_B:}") String b) {
+    private final PushDelivery push;
+    Api(Trial trial, PushDelivery push, @Value("${HANDON_TOKEN_A:}") String a, @Value("${HANDON_TOKEN_B:}") String b) {
         this.trial = trial;
+        this.push = push;
         credentials = Map.of("A",a,"B",b);
         if (!a.isBlank() && a.equals(b)) throw new IllegalArgumentException("Use distinct trial credentials");
     }
@@ -41,6 +43,13 @@ class Api {
     }
     @PutMapping("/api/preferences") void prefs(@RequestHeader(defaultValue="") String authorization,@RequestParam boolean enabled) {
         trial.preference(actor(authorization),enabled);
+    }
+    record Device(String token) {}
+    @PutMapping("/api/device") void register(@RequestHeader(defaultValue="") String authorization,@RequestBody Device device) {
+        push.register(actor(authorization),device.token);
+    }
+    @DeleteMapping("/api/device") void unregister(@RequestHeader(defaultValue="") String authorization) {
+        push.unregister(actor(authorization));
     }
     @GetMapping("/api/hand") Trial.View hand(@RequestHeader(defaultValue="") String authorization) {
         return trial.view(actor(authorization));

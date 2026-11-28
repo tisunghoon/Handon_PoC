@@ -14,6 +14,7 @@ public class Trial {
     record Key(String actor, UUID id) {}
     record Entry(Command command, Outcome outcome) {}
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Trial.class);
     private final Clock clock;
     private final Map<Key, Entry> receipts = new HashMap<>();
     private final Set<UUID> ended = new HashSet<>();
@@ -60,7 +61,10 @@ public class Trial {
     synchronized List<Event> events() { return List.copyOf(events); }
     private void notifyPeer(String actor, String kind, Instant now) {
         String recipient = peer(actor);
-        if (notifications.contains(recipient)) events.add(new Event(kind, recipient, hand, now));
+        if (notifications.contains(recipient)) {
+            events.add(new Event(kind, recipient, hand, now));
+            log.info("logical recipient={} hand={} kind={} at={}",recipient,hand,kind,now);
+        }
     }
     private void expire(Instant now) {
         if (hand != null && !now.isBefore(deadline)) {
@@ -86,6 +90,7 @@ public class Trial {
         Entry prior = receipts.get(key);
         if (prior != null) {
             if (!prior.command.equals(cmd)) throw new Fault(409,"KEY_REUSED");
+            log.info("replay actor={} input={} originalStatus={} at={}",actor,id,prior.outcome.status(),clock.instant());
             return prior.outcome;
         }
         Instant now = clock.instant();
@@ -100,6 +105,8 @@ public class Trial {
             result = new Outcome(200,"OK",snapshot(actor));
         } catch (Fault e) { result = new Outcome(e.status,e.getMessage(),null); }
         receipts.put(key,new Entry(cmd,result));
+        log.info("input actor={} input={} action={} seen={} target={} received={} status={} hand={} revision={} deadline={}",
+                actor,id,cmd.action,cmd.baseRevision,cmd.handId,now,result.status(),hand,revision,deadline);
         return result;
     }
     private void offer(String actor, Command cmd, Instant now) {
