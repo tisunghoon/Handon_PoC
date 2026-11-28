@@ -84,7 +84,7 @@ function App() {
       <p>{equipment.activated?(equipment.paired?'워치 페어링 확인':'워치 페어링 없음'):'워치 연결 확인 중'}</p>
       <p>{equipment.watchInstalled?'워치 앱 설치 확인':'워치 앱 설치 미확인'}</p>
       {equipment.watchReport && <p>워치 직접 조회 · watchOS {equipment.watchReport.os} · {equipment.watchReport.state} · 버전 {equipment.watchReport.revision} · {equipment.watchReport.at}</p>}
-      <p>iPhone 위젯 {equipment.widgetCount}개 · 알림 {['미요청','거부','허용','임시 허용','임시 앱'][equipment.notificationStatus] || '미확인'}</p>
+      <p>iPhone 위젯 {equipment.widgetCount < 0 ? '조회 실패' : equipment.widgetCount+'개'} {equipment.families?.join(', ')} · 알림 {['미요청','거부','허용','임시 허용','임시 앱'][equipment.notificationStatus] || '미확인'}</p>
     </details>}
     {me && !me.peer && <><button onClick={()=>act(async()=>{setInvite('handon://invite/'+(await api('/api/invites','POST')).invite);setInviter('')})}>초대 만들기</button>
       <label>초대 링크 또는 코드<input value={invite} onChange={e=>{setInvite(e.target.value);setInviter('')}}/></label>

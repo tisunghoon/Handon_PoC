@@ -43,3 +43,28 @@ final class PeerRun: XCTestCase {
         add(after)
     }
 }
+
+// Run after a peer has grasped a hand and the home widget has refreshed.
+final class HomeWidgetRun: XCTestCase {
+    func testObserveHeldWidget() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let held = app.webViews.buttons["손을 맞잡았어요"]
+        try XCTSkipUnless(held.waitForExistence(timeout:10),"This observation needs an active held hand.")
+        XCUIDevice.shared.press(.home)
+        let home = XCUIApplication(bundleIdentifier:"com.apple.springboard")
+        let match = home.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@", "맞잡은 손")).firstMatch
+        var turns = 0
+        defer { for _ in 0..<turns { home.swipeRight() } }
+        while !(match.exists && match.isHittable) && turns < 4 {
+            home.swipeLeft()
+            turns += 1
+        }
+        try XCTSkipUnless(match.exists && match.isHittable,"The held widget was not observed on the inspected home pages.")
+        print("Home widget observed:", match.label)
+        let evidence = XCTAttachment(screenshot:match.screenshot())
+        evidence.name = "홈 위젯 맞잡은 상태"
+        evidence.lifetime = .keepAlways
+        add(evidence)
+    }
+}

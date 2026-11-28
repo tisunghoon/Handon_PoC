@@ -29,7 +29,16 @@ class HandSessionPlugin: CAPPlugin, CAPBridgedPlugin {
                 let widgets: [WidgetInfo] = try await withCheckedThrowingContinuation { continuation in
                     WidgetCenter.shared.getCurrentConfigurations { continuation.resume(with: $0) }
                 }
-                result["widgetCount"] = widgets.filter { $0.kind == "HandWidget" }.count
+                let own = widgets.filter { $0.kind == "HandWidget" }
+                result["widgetCount"] = own.count
+                result["families"] = own.map { config -> String in
+                    switch config.family {
+                    case .systemSmall: return "홈 소형"
+                    case .accessoryCircular: return "잠금 원형"
+                    case .accessoryRectangular: return "잠금 직사각형"
+                    default: return String(describing:config.family)
+                    }
+                }.sorted()
             } catch { result["widgetCount"] = -1 }
             call.resolve(result)
         }
