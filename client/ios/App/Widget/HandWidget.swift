@@ -59,7 +59,7 @@ struct Face: View {
                 }
             } else { Label("연결 확인",systemImage: "link") }
         }
-        
+
         .privacySensitive()
         .containerBackground(.fill.tertiary, for: .widget)
     }
