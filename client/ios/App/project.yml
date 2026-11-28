@@ -86,3 +86,7 @@ schemes:
         App: all
     test:
       targets: [DeviceTests]
+  HandWatch:
+    build:
+      targets:
+        HandWatch: all

@@ -17,6 +17,13 @@ class HandSessionPlugin: CAPPlugin, CAPBridgedPlugin {
             if activated, let link {
                 result["paired"] = link.isPaired
                 result["watchInstalled"] = link.isWatchAppInstalled
+                let report = link.receivedApplicationContext
+                if link.isWatchAppInstalled, let current = try? HandSession.load(),
+                   report["origin"] as? String == current.origin.absoluteString,
+                   let at = report["observedAt"] as? String, let state = report["state"] as? String {
+                    result["watchReport"] = ["at":at,"state":state,"os":report["watchOS"] as? String ?? "",
+                        "revision":report["revision"] as? Int ?? -1] as [String:Any]
+                }
             }
             do {
                 let widgets: [WidgetInfo] = try await withCheckedThrowingContinuation { continuation in

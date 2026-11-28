@@ -1,6 +1,9 @@
 import Foundation
 import WatchConnectivity
 import WidgetKit
+#if os(watchOS)
+import WatchKit
+#endif
 
 final class PairTransfer: NSObject, WCSessionDelegate {
     static let shared = PairTransfer()
@@ -35,9 +38,23 @@ final class PairTransfer: NSObject, WCSessionDelegate {
         guard let token = context["token"] as? String else { return }
         if token.isEmpty { try? HandSession.clear() }
         else if let raw = context["origin"] as? String, let url = URL(string: raw) {
-            try? HandSession(origin: url, token: token).save()
+            let session = HandSession(origin: url, token: token)
+            do {
+                try session.save()
+                Task {
+                    var report: [String:Any] = ["observedAt":ISO8601DateFormatter().string(from:.now),
+                        "watchOS":WKInterfaceDevice.current().systemVersion,"origin":url.absoluteString]
+                    do {
+                        let view = try await session.view()
+                        report["state"] = view.state
+                        report["revision"] = view.revision
+                    } catch { report["state"] = "조회 실패" }
+                    try? WCSession.default.updateApplicationContext(report)
+                }
+            } catch { return }
         }
         WidgetCenter.shared.reloadAllTimelines()
+        NotificationCenter.default.post(name:Notification.Name("HandSessionChanged"),object:nil)
         #endif
     }
 }
