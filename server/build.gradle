@@ -1,0 +1,14 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+}
+repositories { mavenCentral() }
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:3.5.16")
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+test { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs.add('-parameters') }
